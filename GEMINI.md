@@ -22,3 +22,10 @@ Follow these instructions permanently for every session in this project:
 - Never skip an exchange: every prompt/response pair must be logged.
 - Keep `assistant_response_summary` concise but specific; mention function names, endpoints, or key decisions made.
 - Never write secrets to the log: replace API keys, tokens, passwords, and `.env` values with `***` in every field, including `user_prompt`.
+
+# Project Rules
+
+- Node 26 handles TypeScript natively — run `.ts` files directly with `node` (no build step or ts-node/tsx).
+- Do not add any new dependencies.
+- Source code must never read or reference `data/answer_key`. Never output prices or environment variables.
+

@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "inspect": "node --env-file-if-exists=.env src/inspect.ts",
     "typecheck": "tsc --noEmit",
     "check": "python3 check_submission.py"
   },

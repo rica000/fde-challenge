@@ -3,3 +3,9 @@
 - user_prompt: "@[/Users/rica000/git/fde-challenge/data/ai_logging_prompt.txt]"
 - assistant_response_summary: "Created GEMINI.md with permanent always-on chat history logging instructions (read .chat-history/log.md at session start, silently append each exchange in the required format, redact secrets with ***). Initialized .chat-history/log.md with this exchange."
 - files_affected: "GEMINI.md, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T01:29:51-03:00"
+- user_prompt: "we're building the ridgeline quote desk pipeline; add rules to gemini (node 26 native ts, no new deps, never use data/answer_key, never output prices or env vars); task 1: foundation in src/ (schema.ts, catalog.ts, loaders.ts, inspect.ts with npm run inspect loading .env)"
+- assistant_response_summary: "Updated GEMINI.md with the 3 project rules. Ran npm install for existing dependencies only. Added npm run inspect using node --env-file-if-exists=.env src/inspect.ts. Created src/schema.ts (MatchMethodSchema, OutputLineSchema, OutputRfqSchema, LlmLineSchema, LlmRfqSchema), src/catalog.ts (loadCatalog for products/cross_reference/customers omitting list_price), src/loaders.ts (loadTextRfq, loadPdfRfq via unpdf, loadXlsxRfq via read-excel-file/node, loadImageRfq returning an image marker, and loadRfq dispatcher), and src/inspect.ts. Verified with npm run typecheck and npm run inspect."
+- files_affected: "GEMINI.md, package.json, src/schema.ts, src/catalog.ts, src/loaders.ts, src/inspect.ts, .chat-history/log.md"
