@@ -1,0 +1,20 @@
+{
+  "rfq_id": "rfq_04_handwritten",
+  "customer_id": null,
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "entire RFQ",
+      "quantity": null,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": null,
+      "needs_review": true,
+      "flags": [
+        "stub"
+      ],
+      "note": "stub to be done with ocr later"
+    }
+  ]
+}

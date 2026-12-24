@@ -1,0 +1,93 @@
+{
+  "rfq_id": "rfq_06_messy",
+  "customer_id": null,
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "bolts 3/8 x 1 1/2 gr5 - 300 (we usually get boxes)",
+      "quantity": 300,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.2306,
+      "needs_review": true,
+      "flags": [
+        "ambiguous_unit_or_packaging",
+        "no_match"
+      ],
+      "note": null
+    },
+    {
+      "line": 2,
+      "as_written": "nitrile gloves L - a few boxes",
+      "quantity": null,
+      "unit": "BX",
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.625,
+      "needs_review": true,
+      "flags": [
+        "vague_quantity",
+        "ambiguous_description_match"
+      ],
+      "note": "Close description candidates: RL131850 (0.625), RL153354 (0.625)"
+    },
+    {
+      "line": 3,
+      "as_written": "NF-778812 x 4 (whatever you have thats equivalent)",
+      "quantity": 4,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0,
+      "needs_review": true,
+      "flags": [
+        "cross_reference_not_found"
+      ],
+      "note": "Competitor part not in cross-reference: NF-778812"
+    },
+    {
+      "line": 4,
+      "as_written": "6205 bearings sealed qty 24",
+      "quantity": 24,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.4167,
+      "needs_review": true,
+      "flags": [
+        "no_match"
+      ],
+      "note": null
+    },
+    {
+      "line": 5,
+      "as_written": "forklift tires 18x7-8 x4",
+      "quantity": 4,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0,
+      "needs_review": true,
+      "flags": [
+        "no_match"
+      ],
+      "note": null
+    },
+    {
+      "line": 6,
+      "as_written": "o-rings 214 buna",
+      "quantity": null,
+      "unit": null,
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.2833,
+      "needs_review": true,
+      "flags": [
+        "missing_quantity",
+        "no_match"
+      ],
+      "note": null
+    }
+  ]
+}

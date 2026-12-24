@@ -1,0 +1,78 @@
+{
+  "rfq_id": "rfq_01_email",
+  "customer_id": null,
+  "lines": [
+    {
+      "line": 1,
+      "as_written": "20 ea 6204-2RS bearings",
+      "quantity": 20,
+      "unit": "EA",
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.5333,
+      "needs_review": true,
+      "flags": [
+        "no_match"
+      ],
+      "note": null
+    },
+    {
+      "line": 2,
+      "as_written": "10 A42 v-belts",
+      "quantity": 10,
+      "unit": null,
+      "ridgeline_part_number": "RL112676",
+      "match_method": "description",
+      "confidence": 0.55,
+      "needs_review": true,
+      "flags": [
+        "missing_unit"
+      ],
+      "note": null
+    },
+    {
+      "line": 3,
+      "as_written": "RL159429 x 3",
+      "quantity": 3,
+      "unit": null,
+      "ridgeline_part_number": "RL159429",
+      "match_method": "ridgeline_part_number",
+      "confidence": 1,
+      "needs_review": true,
+      "flags": [
+        "missing_unit"
+      ],
+      "note": null
+    },
+    {
+      "line": 4,
+      "as_written": "1/2-13 x 2\" grade 8 hex bolts, 2 boxes",
+      "quantity": 2,
+      "unit": "BX",
+      "ridgeline_part_number": "RL165435",
+      "match_method": "description",
+      "confidence": 0.73,
+      "needs_review": true,
+      "flags": [
+        "ambiguous_packaging"
+      ],
+      "note": null
+    },
+    {
+      "line": 5,
+      "as_written": "Same grease cartridges as last order, 2 cases",
+      "quantity": 2,
+      "unit": "CS",
+      "ridgeline_part_number": null,
+      "match_method": null,
+      "confidence": 0.355,
+      "needs_review": true,
+      "flags": [
+        "relative_reference",
+        "ambiguous_packaging",
+        "no_match"
+      ],
+      "note": "Customer referenced previous order for specification"
+    }
+  ]
+}
