@@ -1,10 +1,29 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { loadCatalog } from "./catalog.ts";
+import { extractRfq } from "./extract.ts";
 import { loadRfq } from "./loaders.ts";
+import type { LlmRfq } from "./schema.ts";
 
 const DATA_DIR = "data";
 const RFQS_DIR = join(DATA_DIR, "rfqs");
+
+function printExtractionTable(extraction: LlmRfq): void {
+  const customer = extraction.customer_id ?? "null";
+  console.log(
+    `\n--- ${extraction.rfq_id} | customer_id: ${customer} | lines: ${extraction.lines.length} ---`,
+  );
+  const rows = extraction.lines.map((item) => ({
+    line: item.line,
+    qty: item.quantity,
+    unit: item.unit,
+    review: item.needs_review ? "yes" : "no",
+    flags: item.flags.join(", "),
+    as_written: item.as_written,
+    note: item.note ?? "",
+  }));
+  console.table(rows);
+}
 
 async function main(): Promise<void> {
   const catalog = loadCatalog(DATA_DIR);
@@ -17,15 +36,11 @@ async function main(): Promise<void> {
     .filter((name) => !name.startsWith("."))
     .sort();
 
-  console.log(`\n=== RFQs (${entries.length}) ===`);
+  console.log(`\n=== Extractions (${entries.length}) ===`);
   for (const name of entries) {
     const loaded = await loadRfq(join(RFQS_DIR, name));
-    console.log(`\n--- ${loaded.rfqId} (${loaded.format}) ---`);
-    if (loaded.kind === "image") {
-      console.log(loaded.marker);
-    } else {
-      console.log(loaded.text);
-    }
+    const extraction = await extractRfq(loaded);
+    printExtractionTable(extraction);
   }
 }
 
