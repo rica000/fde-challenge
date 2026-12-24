@@ -72,7 +72,7 @@
         "ambiguous_packaging",
         "no_match"
       ],
-      "note": "Customer referenced previous order for specification"
+      "note": null
     }
   ]
 }

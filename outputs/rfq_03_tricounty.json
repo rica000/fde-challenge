@@ -4,7 +4,7 @@
   "lines": [
     {
       "line": 1,
-      "as_written": "NF-220418 - 3/4 brass ball valve FP",
+      "as_written": "NF-220418 3/4 brass ball valve FP",
       "quantity": 15,
       "unit": "EA",
       "ridgeline_part_number": "RL134741",
@@ -16,7 +16,7 @@
     },
     {
       "line": 2,
-      "as_written": "NF-220420 - 1\" brass ball valve FP",
+      "as_written": "NF-220420 1\" brass ball valve FP",
       "quantity": 10,
       "unit": "EA",
       "ridgeline_part_number": "RL179507",
@@ -28,7 +28,7 @@
     },
     {
       "line": 3,
-      "as_written": "same as above but 1/2\" - same spec as line 2",
+      "as_written": "same as above but 1/2\" same spec as line 2",
       "quantity": 10,
       "unit": "EA",
       "ridgeline_part_number": null,
@@ -39,11 +39,11 @@
         "relative_reference",
         "no_match"
       ],
-      "note": "Relative reference to line 2 specification"
+      "note": "same spec as line 2"
     },
     {
       "line": 4,
-      "as_written": "NF-118203 - 2\" flange gasket 150#",
+      "as_written": "NF-118203 2\" flange gasket 150#",
       "quantity": 40,
       "unit": "EA",
       "ridgeline_part_number": "RL118373",
@@ -55,7 +55,7 @@
     },
     {
       "line": 5,
-      "as_written": "NF-118204 - 3\" flange gasket 150# - 1/16 thk",
+      "as_written": "NF-118204 3\" flange gasket 150# 1/16 thk",
       "quantity": 40,
       "unit": "EA",
       "ridgeline_part_number": "RL124050",
@@ -65,11 +65,11 @@
       "flags": [
         "xref_check_thickness"
       ],
-      "note": "xref note: check thickness"
+      "note": "1/16 thk; xref note: check thickness"
     },
     {
       "line": 6,
-      "as_written": "NF-310077 - AW46 hyd oil 5 gal",
+      "as_written": "NF-310077 AW46 hyd oil 5 gal",
       "quantity": 6,
       "unit": "PAIL",
       "ridgeline_part_number": "RL107944",
@@ -83,7 +83,7 @@
     },
     {
       "line": 7,
-      "as_written": "NF-505512 - 20x20x2 pleated filter MERV 8 - cs of 12",
+      "as_written": "NF-505512 20x20x2 pleated filter MERV 8 cs of 12",
       "quantity": 4,
       "unit": "CS",
       "ridgeline_part_number": "RL149009",
@@ -91,11 +91,11 @@
       "confidence": 0.95,
       "needs_review": false,
       "flags": [],
-      "note": null
+      "note": "cs of 12"
     },
     {
       "line": 8,
-      "as_written": "NF-999120 - Chlorine residual test kit - if available",
+      "as_written": "NF-999120 Chlorine residual test kit if available",
       "quantity": 2,
       "unit": "EA",
       "ridgeline_part_number": null,
@@ -105,7 +105,7 @@
       "flags": [
         "cross_reference_not_found"
       ],
-      "note": "Competitor part not in cross-reference: NF-999120"
+      "note": "if available; Competitor part not in cross-reference: NF-999120"
     }
   ]
 }

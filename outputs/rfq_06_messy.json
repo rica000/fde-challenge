@@ -12,7 +12,8 @@
       "confidence": 0.2306,
       "needs_review": true,
       "flags": [
-        "ambiguous_unit_or_packaging",
+        "ambiguous_packaging",
+        "relative_reference",
         "no_match"
       ],
       "note": null

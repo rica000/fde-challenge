@@ -4,7 +4,7 @@
   "lines": [
     {
       "line": 1,
-      "as_written": "3 HP TEFC motor, 1800 rpm, 3 phase - qty 2",
+      "as_written": "- 3 HP TEFC motor, 1800 rpm, 3 phase - qty 2",
       "quantity": 2,
       "unit": null,
       "ridgeline_part_number": null,
@@ -13,13 +13,14 @@
       "needs_review": true,
       "flags": [
         "thread_revision",
+        "missing_unit",
         "ambiguous_description_match"
       ],
-      "note": "Specification revised from 3 HP to 5 HP per email thread revision from Rick Dawson.; Close description candidates: RL131385 (0.6886), RL131571 (0.6886)"
+      "note": "Revised in thread: Rick Dawson updated motor spec from 3 HP to 5 HP ('make the motor 5HP not 3').; Close description candidates: RL131385 (0.6886), RL131571 (0.6886)"
     },
     {
       "line": 2,
-      "as_written": "2\" flange gaskets 150# - qty 20",
+      "as_written": "- 2\" flange gaskets 150# - qty 20",
       "quantity": 40,
       "unit": null,
       "ridgeline_part_number": "RL118373",
@@ -27,13 +28,14 @@
       "confidence": 0.69,
       "needs_review": true,
       "flags": [
-        "thread_revision"
+        "thread_revision",
+        "missing_unit"
       ],
-      "note": "Quantity revised from 20 to 40 per email thread revision from Rick Dawson."
+      "note": "Revised in thread: Rick Dawson updated quantity from 20 to 40 ('bump the gaskets to 40')."
     },
     {
       "line": 3,
-      "as_written": "food grade grease cartridges - 3 cases",
+      "as_written": "- food grade grease cartridges - 3 cases",
       "quantity": 3,
       "unit": "CS",
       "ridgeline_part_number": null,
