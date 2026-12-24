@@ -2,7 +2,7 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { basename, extname, join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { loadCatalog, type Catalog } from "./catalog.ts";
-import { THRESHOLD_REVIEW } from "./config.ts";
+import { shouldReviewLine, THRESHOLD_REVIEW } from "./config.ts";
 import { extractRfqWithMeta, type ExtractionUsage } from "./extract.ts";
 import { loadRfq } from "./loaders.ts";
 import { matchRfq } from "./match.ts";
@@ -28,16 +28,9 @@ function getRfqIdFromName(fileName: string): string {
 }
 
 function applyReviewPolicy(line: OutputLine): OutputLine {
-  const needsReview =
-    line.needs_review ||
-    line.ridgeline_part_number === null ||
-    line.confidence === null ||
-    line.confidence < THRESHOLD_REVIEW ||
-    line.flags.length > 0;
-
   return {
     ...line,
-    needs_review: needsReview,
+    needs_review: shouldReviewLine(line, THRESHOLD_REVIEW),
   };
 }
 
