@@ -68,8 +68,23 @@ const STOP_WORDS = new Set([
   "available",
 ]);
 
+const ABBREV_MAP: Record<string, string> = {
+  hyd: "hydraulic",
+  brg: "bearing",
+  brgs: "bearing",
+  fp: "full port",
+  ss: "stainless steel",
+  thk: "thickness",
+  gal: "gallon",
+  deg: "degree",
+  gr: "grade",
+};
+
 const RIDGELINE_PN_RE = /\bRL\d{6}\b/gi;
 const COMPETITOR_PN_RE = /\b(?:APX-[A-Z0-9-]+|NF-\d{4,}|MRD\d{4,})\b/gi;
+const RELATIVE_REF_RE = /\bsame\s+(?:as\s+above|spec\s+as\s+line\s*(\d+))\b/i;
+const DIMENSION_RE = /\b\d+(?:\s+\d+\/\d+|\/\d+)?(?:\s*(?:"|in\b))?/gi;
+const ALPHANUM_SPEC_RE = /^(?=.*[a-z])(?=.*\d)[a-z0-9-]+$/;
 
 const DESC_MIN_SCORE = 0.55;
 const DESC_MIN_MARGIN = 0.12;
@@ -117,13 +132,24 @@ export function findCrossReferenceMatches(
 }
 
 function tokenize(text: string): string[] {
-  return text
+  const expanded = text
     .toLowerCase()
     .replace(/["""'']/g, " ")
     .replace(/[^a-z0-9./#-]+/g, " ")
     .split(/\s+/)
     .map((tok) => tok.replace(/^[^a-z0-9#]+|[^a-z0-9]+$/g, ""))
     .filter((tok) => tok.length > 0 && !STOP_WORDS.has(tok));
+
+  const out: string[] = [];
+  for (const tok of expanded) {
+    const mapped = ABBREV_MAP[tok];
+    if (mapped) {
+      out.push(...mapped.split(" "));
+    } else {
+      out.push(tok);
+    }
+  }
+  return out;
 }
 
 function stemToken(token: string): string {
@@ -133,27 +159,56 @@ function stemToken(token: string): string {
   return token;
 }
 
+function isSpecToken(token: string): boolean {
+  return ALPHANUM_SPEC_RE.test(token);
+}
+
 export function scoreDescriptionMatch(
   query: string,
   description: string,
+  quantity?: number | null,
 ): number {
-  const qTokens = [...new Set(tokenize(query).map(stemToken))];
+  let cleanedQuery = query;
+  if (quantity !== null && quantity !== undefined) {
+    const escapedQty = String(quantity).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Strip explicit quantity+unit phrases and leading counts, never dimensions like `x 2"`.
+    cleanedQuery = cleanedQuery
+      .replace(
+        new RegExp(
+          `\\b${escapedQty}\\s*(?:ea|each|pcs?|pieces?|units?|bx|box(?:es)?|cs|cases?|ft|feet|foot|pk|pkg|packs?|packages?|pr|pairs?|rl|rolls?)\\b`,
+          "gi",
+        ),
+        " ",
+      )
+      .replace(new RegExp(`^\\s*${escapedQty}(?!\\s*(?:"|in\\b|/|x\\b))\\s+`, "i"), " ");
+  }
+
+  const qTokens = [...new Set(tokenize(cleanedQuery).map(stemToken))];
   const dTokens = [...new Set(tokenize(description).map(stemToken))];
   if (qTokens.length === 0 || dTokens.length === 0) return 0;
 
   const dSet = new Set(dTokens);
-  let hits = 0;
+  let weightedHits = 0;
+  let totalWeight = 0;
+  let hasSpecTokenHit = false;
+
   for (const qt of qTokens) {
+    const weight = isSpecToken(qt) ? 2 : 1;
+    totalWeight += weight;
     if (dSet.has(qt)) {
-      hits += 1;
+      weightedHits += weight;
+      if (isSpecToken(qt)) hasSpecTokenHit = true;
     }
   }
-  if (hits === 0) return 0;
+  if (weightedHits === 0) return 0;
 
-  // Favor covering query tokens while penalizing very broad/mismatched descriptions.
-  const recall = hits / qTokens.length;
-  const precision = hits / dTokens.length;
-  return Number((0.7 * recall + 0.3 * precision).toFixed(4));
+  // Favor covering query tokens (with extra weight on exact alphanumeric spec codes)
+  // while keeping precision as a guard against overly broad descriptions.
+  const recall = weightedHits / totalWeight;
+  const rawHits = qTokens.filter((qt) => dSet.has(qt)).length;
+  const precision = rawHits / dTokens.length;
+  const specBonus = hasSpecTokenHit ? 0.1 : 0;
+  return Number(Math.min(1, 0.75 * recall + 0.25 * precision + specBonus).toFixed(4));
 }
 
 function appendNote(existing: string | null, addition: string): string {
@@ -402,31 +457,38 @@ export function matchLine(line: LlmLine, catalog: Catalog): OutputLine {
   }
 
   // If an explicit competitor-style part number was present but absent from cross_reference.csv,
-  // avoid guessing by description.
+  // still attempt a strictly flagged description fallback when descriptive text remains.
+  let descQuery = line.as_written;
+  let hadUnmatchedCompPn = false;
   const unmatchedCompPns = extractCompetitorPartNumbers(line.as_written);
   if (unmatchedCompPns.length > 0) {
+    hadUnmatchedCompPn = true;
+    needsReview = true;
     addFlag(flags, "cross_reference_not_found");
     note = appendNote(
       note,
       `Competitor part not in cross-reference: ${unmatchedCompPns.join(", ")}`,
     );
-    return {
-      ...line,
-      unit: normalizedCustomerUnit,
-      ridgeline_part_number: null,
-      match_method: null,
-      confidence: 0,
-      needs_review: true,
-      flags,
-      note,
-    };
+    descQuery = line.as_written.replace(COMPETITOR_PN_RE, " ").trim();
+    if (tokenize(descQuery).length < 2) {
+      return {
+        ...line,
+        unit: normalizedCustomerUnit,
+        ridgeline_part_number: null,
+        match_method: null,
+        confidence: 0,
+        needs_review: true,
+        flags,
+        note,
+      };
+    }
   }
 
   // 3. Deterministic description match
   const scored = catalog.products
     .map((product) => ({
       product,
-      score: scoreDescriptionMatch(line.as_written, product.description),
+      score: scoreDescriptionMatch(descQuery, product.description, line.quantity),
     }))
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score);
@@ -466,7 +528,12 @@ export function matchLine(line: LlmLine, catalog: Catalog): OutputLine {
     };
   }
 
-  const descConfidence = Number(Math.min(0.85, best.score).toFixed(2));
+  if (hadUnmatchedCompPn) {
+    addFlag(flags, "xref_miss_desc_fallback");
+  }
+  const descConfidence = Number(
+    Math.min(hadUnmatchedCompPn ? 0.8 : 0.85, best.score).toFixed(2),
+  );
   const resolved = applyProductStatusAndUnit(
     best.product,
     productByPn,
@@ -488,10 +555,80 @@ export function matchLine(line: LlmLine, catalog: Catalog): OutputLine {
   };
 }
 
+function stripPartNumbers(text: string): string {
+  return text
+    .replace(RIDGELINE_PN_RE, " ")
+    .replace(COMPETITOR_PN_RE, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function resolveRelativeReferenceQuery(
+  line: LlmLine,
+  previousLines: readonly LlmLine[],
+): string | null {
+  if (previousLines.length === 0) return null;
+  // Only resolve explicit intra-RFQ line references, never "last order" / "previous order".
+  const match = line.as_written.match(RELATIVE_REF_RE);
+  if (!match) return null;
+
+  const refLineNum = match?.[1] ? Number.parseInt(match[1], 10) : null;
+  const refLine =
+    refLineNum !== null
+      ? previousLines.find((l) => l.line === refLineNum)
+      : previousLines[previousLines.length - 1];
+  if (!refLine) return null;
+
+  const baseDesc = stripPartNumbers(refLine.as_written);
+  if (!baseDesc) return null;
+
+  // Replace the dimension in the referenced line with any override stated after "but".
+  const butParts = line.as_written.split(/\bbut\b/i);
+  const overridePart = butParts.length > 1 ? butParts[1]!.trim() : "";
+  const overrideDim = overridePart.match(DIMENSION_RE)?.[0]?.trim();
+
+  if (overrideDim && DIMENSION_RE.test(baseDesc)) {
+    DIMENSION_RE.lastIndex = 0;
+    return baseDesc.replace(DIMENSION_RE, overrideDim).replace(/\s+/g, " ").trim();
+  }
+  DIMENSION_RE.lastIndex = 0;
+  return overridePart ? `${baseDesc} ${overridePart}`.trim() : baseDesc;
+}
+
 export function matchRfq(rfq: LlmRfq, catalog: Catalog): OutputRfq {
+  const matchedLines: OutputLine[] = [];
+
+  for (let i = 0; i < rfq.lines.length; i++) {
+    const line = rfq.lines[i]!;
+    const resolvedQuery = resolveRelativeReferenceQuery(
+      line,
+      rfq.lines.slice(0, i),
+    );
+
+    if (resolvedQuery) {
+      const synthetic: LlmLine = {
+        ...line,
+        as_written: resolvedQuery,
+        needs_review: true,
+        flags: line.flags.includes("relative_reference")
+          ? line.flags
+          : [...line.flags, "relative_reference"],
+        note: appendNote(line.note, `Resolved relative ref as: "${resolvedQuery}"`),
+      };
+      const matched = matchLine(synthetic, catalog);
+      matchedLines.push({
+        ...matched,
+        as_written: line.as_written,
+        needs_review: true,
+      });
+    } else {
+      matchedLines.push(matchLine(line, catalog));
+    }
+  }
+
   return {
     rfq_id: rfq.rfq_id,
     customer_id: rfq.customer_id,
-    lines: rfq.lines.map((line) => matchLine(line, catalog)),
+    lines: matchedLines,
   };
 }

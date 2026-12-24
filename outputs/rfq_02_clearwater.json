@@ -47,12 +47,13 @@
       "as_written": "APX-FL-HE10 Hyd. return element 10 micron cellulose",
       "quantity": 6,
       "unit": "EA",
-      "ridgeline_part_number": null,
-      "match_method": null,
-      "confidence": 0,
+      "ridgeline_part_number": "RL194646",
+      "match_method": "description",
+      "confidence": 0.8,
       "needs_review": true,
       "flags": [
-        "cross_reference_not_found"
+        "cross_reference_not_found",
+        "xref_miss_desc_fallback"
       ],
       "note": "Competitor part not in cross-reference: APX-FL-HE10"
     },

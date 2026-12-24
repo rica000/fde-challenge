@@ -9,14 +9,14 @@
       "unit": null,
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": 0.2306,
+      "confidence": 0.2125,
       "needs_review": true,
       "flags": [
+        "ambiguous_unit",
         "ambiguous_packaging",
-        "relative_reference",
         "no_match"
       ],
-      "note": null
+      "note": "Ambiguous whether 300 refers to pieces or boxes; customer noted 'we usually get boxes'"
     },
     {
       "line": 2,
@@ -25,13 +25,13 @@
       "unit": "BX",
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": 0.625,
+      "confidence": 0.6458,
       "needs_review": true,
       "flags": [
         "vague_quantity",
         "ambiguous_description_match"
       ],
-      "note": "Close description candidates: RL131850 (0.625), RL153354 (0.625)"
+      "note": "Quantity is vague ('a few'); Close description candidates: RL131850 (0.6458), RL153354 (0.6458)"
     },
     {
       "line": 3,
@@ -40,12 +40,14 @@
       "unit": null,
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": 0,
+      "confidence": 0.1917,
       "needs_review": true,
       "flags": [
-        "cross_reference_not_found"
+        "missing_unit",
+        "cross_reference_not_found",
+        "no_match"
       ],
-      "note": "Competitor part not in cross-reference: NF-778812"
+      "note": "Missing unit; customer requested equivalent part; Competitor part not in cross-reference: NF-778812"
     },
     {
       "line": 4,
@@ -54,9 +56,10 @@
       "unit": null,
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": 0.4167,
+      "confidence": 0.4306,
       "needs_review": true,
       "flags": [
+        "missing_unit",
         "no_match"
       ],
       "note": null
@@ -71,6 +74,7 @@
       "confidence": 0,
       "needs_review": true,
       "flags": [
+        "missing_unit",
         "no_match"
       ],
       "note": null
@@ -82,13 +86,14 @@
       "unit": null,
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": 0.2833,
+      "confidence": 0.2917,
       "needs_review": true,
       "flags": [
         "missing_quantity",
+        "missing_unit",
         "no_match"
       ],
-      "note": null
+      "note": "Quantity and unit not specified"
     }
   ]
 }

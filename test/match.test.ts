@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Catalog } from "../src/catalog.ts";
-import { matchLine, normalizeUnit } from "../src/match.ts";
+import { matchLine, matchRfq, normalizeUnit } from "../src/match.ts";
 import type { LlmLine } from "../src/schema.ts";
 
 function makeLine(overrides: Partial<LlmLine>): LlmLine {
@@ -184,5 +184,61 @@ describe("matchLine", () => {
     assert.equal(tie.match_method, null);
     assert.equal(tie.needs_review, true);
     assert.ok(tie.flags.includes("ambiguous_description_match"));
+  });
+
+  it("falls back to description on unmatched competitor PN when description is present", () => {
+    const fallback = matchLine(
+      makeLine({
+        as_written: "APX-ZZ-9999 deep groove ball bearing 6299-2RS rubber sealed",
+      }),
+      fakeCatalog,
+    );
+    assert.equal(fallback.ridgeline_part_number, "RL100001");
+    assert.equal(fallback.match_method, "description");
+    assert.equal(fallback.needs_review, true);
+    assert.ok(fallback.flags.includes("cross_reference_not_found"));
+    assert.ok(fallback.flags.includes("xref_miss_desc_fallback"));
+  });
+
+  it("resolves relative references against the previous line while keeping review flag", () => {
+    const valveCatalog: Catalog = {
+      products: [
+        {
+          part_number: "RL200001",
+          description: "Brass gate valve 1 in full port",
+          category: "Valves",
+          unit: "EA",
+          status: "active",
+          replaced_by: null,
+          primary_warehouse: "DAL",
+        },
+        {
+          part_number: "RL200002",
+          description: "Brass gate valve 1/2 in full port",
+          category: "Valves",
+          unit: "EA",
+          status: "active",
+          replaced_by: null,
+          primary_warehouse: "DAL",
+        },
+      ],
+      crossReferences: [],
+      customers: [],
+    };
+    const matched = matchRfq(
+      {
+        rfq_id: "fake_rfq",
+        customer_id: null,
+        lines: [
+          makeLine({ line: 1, as_written: 'NF-123456 1" brass gate valve FP' }),
+          makeLine({ line: 2, as_written: 'same as above but 1/2"' }),
+        ],
+      },
+      valveCatalog,
+    );
+    assert.equal(matched.lines[1]?.ridgeline_part_number, "RL200002");
+    assert.equal(matched.lines[1]?.match_method, "description");
+    assert.equal(matched.lines[1]?.needs_review, true);
+    assert.ok(matched.lines[1]?.flags.includes("relative_reference"));
   });
 });

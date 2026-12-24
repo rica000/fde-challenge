@@ -31,15 +31,14 @@
       "as_written": "same as above but 1/2\" same spec as line 2",
       "quantity": 10,
       "unit": "EA",
-      "ridgeline_part_number": null,
-      "match_method": null,
-      "confidence": 0.3229,
+      "ridgeline_part_number": "RL172063",
+      "match_method": "description",
+      "confidence": 0.85,
       "needs_review": true,
       "flags": [
-        "relative_reference",
-        "no_match"
+        "relative_reference"
       ],
-      "note": "same spec as line 2"
+      "note": "Relative reference to line 2; Resolved relative ref as: \"1/2\" brass ball valve FP\""
     },
     {
       "line": 4,
@@ -65,7 +64,7 @@
       "flags": [
         "xref_check_thickness"
       ],
-      "note": "1/16 thk; xref note: check thickness"
+      "note": "xref note: check thickness"
     },
     {
       "line": 6,
@@ -91,7 +90,7 @@
       "confidence": 0.95,
       "needs_review": false,
       "flags": [],
-      "note": "cs of 12"
+      "note": null
     },
     {
       "line": 8,
@@ -103,9 +102,10 @@
       "confidence": 0,
       "needs_review": true,
       "flags": [
-        "cross_reference_not_found"
+        "cross_reference_not_found",
+        "no_match"
       ],
-      "note": "if available; Competitor part not in cross-reference: NF-999120"
+      "note": "Competitor part not in cross-reference: NF-999120"
     }
   ]
 }

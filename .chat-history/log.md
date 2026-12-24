@@ -45,3 +45,39 @@
 - user_prompt: "help me with README.md keeping exact headings, order, and repo link (origin); use real numbers from evaluation and last pipeline run; no prices no secrets; cover how to run, approach, evaluation, and production diagram + bullets"
 - assistant_response_summary: "Updated README.md keeping the exact 6 headings in order with origin URL https://github.com/rica000/fde-challenge, all npm scripts and node --test command, deterministic pipeline approach and real last-run latency/token table, evaluation definitions/results/failures/threshold sweep from evaluation/results.json, and production Mermaid flowchart TD with cost/latency, feedback loop, and 2-week roadmap. Zero prices or secrets included."
 - files_affected: "README.md, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:25:13-03:00"
+- user_prompt: "as for the 6 failures do you see any pattern we could improve?"
+- assistant_response_summary: "Grouped the 6 evaluation failures into 3 patterns: (A) overly conservative match.ts rules (2/3 part misses: strict description scoring penalizing verbose catalog descriptions and pure numbers like '20', plus unmatched competitor PN short-circuiting description fallback), (B) unit handling (3/6 failures, all unit-only: 2 truly missing units correctly flagged missing_unit, plus PAIL missing from UNIT_MAP), and (C) single-line matching missing cross-line context for relative references ('same as above but 1/2\"'). Noted 0/6 are LLM extraction bugs and 0/6 skipped review."
+- files_affected: ".chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:25:49-03:00"
+- user_prompt: "let us do it"
+- assistant_response_summary: "Updated src/match.ts with (1) ABBREV_MAP expansion, quantity-token filtering, and alphanumeric spec-token weighting in scoreDescriptionMatch(), (2) flagged description fallback on unmatched competitor PNs with remaining description text (xref_miss_desc_fallback), and (3) cross-line relative-reference resolution in matchRfq() (resolveRelativeReferenceQuery()). Added 2 synthetic unit tests in test/match.test.ts (6/6 pass). Re-ran typecheck, tests, pipeline, and evaluate: match_recall improved 0.8235 -> 0.9412 (16/17), match_precision stayed 1.0000, wrong_lines_skip_review stayed 0, review_rate improved 0.6316 -> 0.5789, failures dropped 6 -> 4 (all 3 original part misses fixed; rfq_01_email line 4 safely flagged ambiguous_description_match)."
+- files_affected: "src/match.ts, test/match.test.ts, outputs/rfq_01_email.json, outputs/rfq_02_clearwater.json, outputs/rfq_03_tricounty.json, outputs/rfq_04_handwritten.json, outputs/rfq_05_forwarded_chain.json, outputs/rfq_06_messy.json, evaluation/results.json, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:28:05-03:00"
+- user_prompt: "let's go through the 4 failures. it seems to me most of them are follwoing the same pattern"
+- assistant_response_summary: "Inspected outputs/rfq_01_email.json and outputs/rfq_03_tricounty.json. Confirmed 3 of 4 failures share a single unit-resolution pattern (rfq_01 lines 2 & 3 omitted unit -> null + missing_unit; rfq_03 line 6 PAIL -> unmapped unit_mismatch). Also spotted two subtle bugs introduced by the matcher edit: (1) quantity token filter stripped bolt length '2' in rfq_01 line 4 ('1/2-13 x 2\"', qty=2 boxes), causing a tie between RL194098 and RL165435; (2) resolveRelativeReferenceQuery() matched the LLM's relative_reference flag on rfq_01 line 5 ('Same grease cartridges as last order') and resolved it to line 4 instead of only matching intra-RFQ refs ('same as above' / 'same spec as line N')."
+- files_affected: ".chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:28:34-03:00"
+- user_prompt: "do it"
+- assistant_response_summary: "Fixed both bugs in src/match.ts: (1) replaced blind qty token filtering in scoreDescriptionMatch() with regex stripping of explicit qty+unit phrases and leading non-dimension counts (preserving 'x 2\"' bolt length), and (2) restricted resolveRelativeReferenceQuery() to explicit intra-RFQ regex matches only (excluding 'last order'). Re-ran typecheck, 6/6 unit tests, pipeline (20201 ms wall time), and evaluate: match_precision=1.0000, match_recall=1.0000 (17/17), wrong_lines_skip_review=0, auto_approve_accuracy=1.0000 (8/8), 3 unit-only flagged failures remaining."
+- files_affected: "src/match.ts, outputs/rfq_01_email.json, outputs/rfq_02_clearwater.json, outputs/rfq_03_tricounty.json, outputs/rfq_04_handwritten.json, outputs/rfq_05_forwarded_chain.json, outputs/rfq_06_messy.json, evaluation/results.json, .chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:29:58-03:00"
+- user_prompt: "what do you think? should we keep trying to reach zero failures?"
+- assistant_response_summary: "Advised stopping here rather than chasing 0 failures: all 3 remaining diffs are intentional conservative unit policy choices (2 omitted customer units kept null + missing_unit; 1 PAIL kept as customer unit + unit_mismatch), match_precision and match_recall are both 1.0000 with wrong_lines_skip_review=0, and further tuning on only 19 labeled lines risks overfitting (e.g., silently guessing units would be dangerous on ambiguous lines like '300 (we usually get boxes)')."
+- files_affected: ".chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:30:16-03:00"
+- user_prompt: "please update readme file with the latest changes. no need to mention fixes. let's just update the document with the right information"
+- assistant_response_summary: "Updated README.md with the latest pipeline run table (20201 ms wall time), matcher description, evaluation results (match_precision=1.0000, match_recall=1.0000, review_rate=0.5789, 3 unit-only flagged failures), threshold sweep, updated cost/latency numbers, and updated Week 1 roadmap."
+- files_affected: "README.md, .chat-history/log.md"

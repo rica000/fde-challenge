@@ -7,13 +7,11 @@
       "as_written": "20 ea 6204-2RS bearings",
       "quantity": 20,
       "unit": "EA",
-      "ridgeline_part_number": null,
-      "match_method": null,
-      "confidence": 0.5333,
-      "needs_review": true,
-      "flags": [
-        "no_match"
-      ],
+      "ridgeline_part_number": "RL171482",
+      "match_method": "description",
+      "confidence": 0.85,
+      "needs_review": false,
+      "flags": [],
       "note": null
     },
     {
@@ -23,7 +21,7 @@
       "unit": null,
       "ridgeline_part_number": "RL112676",
       "match_method": "description",
-      "confidence": 0.55,
+      "confidence": 0.85,
       "needs_review": true,
       "flags": [
         "missing_unit"
@@ -51,7 +49,7 @@
       "unit": "BX",
       "ridgeline_part_number": "RL165435",
       "match_method": "description",
-      "confidence": 0.73,
+      "confidence": 0.75,
       "needs_review": true,
       "flags": [
         "ambiguous_packaging"
@@ -65,7 +63,7 @@
       "unit": "CS",
       "ridgeline_part_number": null,
       "match_method": null,
-      "confidence": 0.355,
+      "confidence": 0.4375,
       "needs_review": true,
       "flags": [
         "relative_reference",
