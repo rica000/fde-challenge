@@ -39,3 +39,9 @@
 - user_prompt: "production diagram: mermaid flowchart td (quotes mailbox -> intake -> loaders -> gemini extraction us residency -> matching -> threshold -> review UI -> erp prices -> human send quote); no auto-send, no llm prices; failure path to manual queue, feedback loop, monitoring; rough cost/latency per RFQ; how reviewer corrections improve system; what to do with two more weeks"
 - assistant_response_summary: "Drafted a Mermaid flowchart TD for the production Ridgeline Quote Desk architecture including failure path to manual queue, reviewer feedback loop, and observability/monitoring. Provided rough LLM token/latency estimates based on the observed pipeline run (~467-622 input tokens, ~228-828 output tokens, ~8.6-16.8s per RFQ), explained how reviewer corrections compound into cross-reference/alias/threshold/eval improvements, and outlined a 2-week roadmap."
 - files_affected: ".chat-history/log.md"
+
+---
+- timestamp: "2026-12-24T02:03:16-03:00"
+- user_prompt: "help me with README.md keeping exact headings, order, and repo link (origin); use real numbers from evaluation and last pipeline run; no prices no secrets; cover how to run, approach, evaluation, and production diagram + bullets"
+- assistant_response_summary: "Updated README.md keeping the exact 6 headings in order with origin URL https://github.com/rica000/fde-challenge, all npm scripts and node --test command, deterministic pipeline approach and real last-run latency/token table, evaluation definitions/results/failures/threshold sweep from evaluation/results.json, and production Mermaid flowchart TD with cost/latency, feedback loop, and 2-week roadmap. Zero prices or secrets included."
+- files_affected: "README.md, .chat-history/log.md"
