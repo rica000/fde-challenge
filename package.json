@@ -9,6 +9,7 @@
   },
   "scripts": {
     "inspect": "node --env-file-if-exists=.env src/inspect.ts",
+    "pipeline": "node --env-file-if-exists=.env src/pipeline.ts",
     "typecheck": "tsc --noEmit",
     "check": "python3 check_submission.py"
   },

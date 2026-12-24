@@ -76,15 +76,34 @@ function parseAndValidate(rawText: string, expectedRfqId: string): LlmRfq {
   };
 }
 
+export interface ExtractionUsage {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+}
+
+export interface ExtractionResult {
+  extraction: LlmRfq;
+  usage: ExtractionUsage;
+}
+
 /**
- * Extracts one loaded RFQ into the LlmRfq schema using the Google GenAI SDK.
+ * Extracts one loaded RFQ into the LlmRfq schema using the Google GenAI SDK,
+ * returning both the validated extraction and summed token usage across attempts.
  * Retries once with the validation error message on failure, then throws.
  */
-export async function extractRfq(rfq: LoadedRfq): Promise<LlmRfq> {
+export async function extractRfqWithMeta(
+  rfq: LoadedRfq,
+): Promise<ExtractionResult> {
   const ai = getClient();
   const model = getModel();
 
   let lastError: string | undefined;
+  const usage: ExtractionUsage = {
+    inputTokens: 0,
+    outputTokens: 0,
+    totalTokens: 0,
+  };
 
   for (let attempt = 1; attempt <= 2; attempt++) {
     const contents = await buildContents(rfq, lastError);
@@ -99,9 +118,16 @@ export async function extractRfq(rfq: LoadedRfq): Promise<LlmRfq> {
       },
     });
 
+    usage.inputTokens += response.usageMetadata?.promptTokenCount ?? 0;
+    usage.outputTokens += response.usageMetadata?.candidatesTokenCount ?? 0;
+    usage.totalTokens += response.usageMetadata?.totalTokenCount ?? 0;
+
     const rawText = response.text ?? "";
     try {
-      return parseAndValidate(rawText, rfq.rfqId);
+      return {
+        extraction: parseAndValidate(rawText, rfq.rfqId),
+        usage,
+      };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       if (attempt === 2) {
@@ -114,4 +140,13 @@ export async function extractRfq(rfq: LoadedRfq): Promise<LlmRfq> {
   }
 
   throw new Error(`Extraction failed unexpectedly for ${rfq.rfqId}`);
+}
+
+/**
+ * Extracts one loaded RFQ into the LlmRfq schema using the Google GenAI SDK.
+ * Retries once with the validation error message on failure, then throws.
+ */
+export async function extractRfq(rfq: LoadedRfq): Promise<LlmRfq> {
+  const { extraction } = await extractRfqWithMeta(rfq);
+  return extraction;
 }
